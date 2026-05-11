@@ -546,7 +546,7 @@ const Services = () => {
     {
       title: 'Electricidade',
       icon: 'bolt',
-      image: '/assets/pj6/2.jpeg',
+      image: '/assets/pj6/1.jpeg',
       description: 'Instalações e reparações elétricas seguras e eficientes, por profissionais certificados.'
     },
     {
@@ -558,13 +558,13 @@ const Services = () => {
     {
       title: 'Pladur',
       icon: 'view_agenda',
-      image: '/assets/pj6/4.jpeg',
+      image: '/assets/pj6/5.jpeg',
       description: 'Aplicação de divisórias em pladur, tetos falsos e revestimentos de parede.'
     },
     {
       title: 'Pinturas Gerais',
       icon: 'format_paint',
-      image: '/assets/pj2/4.jpeg',
+      image: '/assets/pj2/5.jpeg',
       description: 'Pinturas gerais de interior e exterior, com acabamentos perfeitos e duradouros.'
     }
   ];
