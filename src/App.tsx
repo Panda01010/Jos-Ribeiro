@@ -149,7 +149,7 @@ const Navbar = () => {
             to="/contacto" 
             className="bg-accent-orange text-white px-6 py-2.5 font-display font-semibold text-xs uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all duration-200"
           >
-            Pedir Orçamento
+            Iniciar o Seu Projecto
           </Link>
         </div>
 
@@ -270,16 +270,16 @@ const Home = () => (
           className="max-w-2xl"
         >
           <h1 className="font-display text-5xl md:text-7xl font-bold text-white mb-6 uppercase tracking-tight leading-[0.95]">
-            Construção civil de confiança no <span className="text-accent-orange italic font-light">Algarve</span>
+            Construção de Excelência no <span className="text-accent-orange italic font-light">Algarve</span>
           </h1>
-          <p className="text-surface-container-highest text-lg mb-8 leading-relaxed max-w-lg">
-            Da remodelação à obra nova — executamos cada projeto com rigor, qualidade e atenção ao detalhe. O seu imóvel em boas mãos.
+          <p className="text-surface-container-highest text-lg md:text-xl mb-8 leading-[1.8] max-w-lg">
+            Materializamos a visão do seu imóvel ideal. Do rigor estrutural aos acabamentos de luxo, gerimos cada detalhe para que não tenha de se preocupar com nada.
           </p>
           <div className="flex flex-wrap gap-4">
-            <a href="https://wa.me/351926117186" target="_blank" rel="noopener noreferrer" className="bg-accent-orange text-white px-8 py-4 font-display font-bold uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all">
-              Pedir Orçamento
+            <a href="https://wa.me/351926117186" target="_blank" rel="noopener noreferrer" className="bg-accent-orange text-white px-8 py-4 font-display font-bold uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all shadow-xl">
+              Solicitar Avaliação Técnica
             </a>
-            <Link to="/servicos" className="border-2 border-white text-white px-8 py-4 font-display font-bold uppercase tracking-widest hover:bg-white hover:text-black active:scale-95 transition-all">
+            <Link to="/servicos" className="border-2 border-white text-white px-8 py-4 font-display font-bold uppercase tracking-widest hover:bg-white hover:text-black active:scale-95 transition-all shadow-xl">
               Ver Serviços
             </Link>
           </div>
@@ -288,17 +288,22 @@ const Home = () => (
     </section>
 
     {/* Featured Transformation */}
-    <section className="py-24 bg-white">
+    <section className="py-24 bg-primary-construction">
       <div className="max-w-7xl mx-auto px-4">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="flex flex-col md:flex-row justify-between items-end mb-12 gap-4"
+        >
           <div>
             <span className="font-sans font-bold text-accent-orange uppercase tracking-[0.3em] text-xs mb-2 block">Transformação em Destaque</span>
-            <h2 className="font-display text-4xl font-bold text-primary-construction">Da Ruína à Residência de Luxo</h2>
+            <h2 className="font-display text-4xl font-bold text-white">Da Ruína à Residência de Luxo</h2>
           </div>
           <Link to="/portfolio" className="flex items-center gap-2 font-display font-bold text-accent-orange uppercase tracking-widest hover:translate-x-2 transition-transform">
             Ver Projectos <ArrowRight className="w-5 h-5" />
           </Link>
-        </div>
+        </motion.div>
 
         <div className="grid md:grid-cols-2 gap-8">
           <div className="relative group overflow-hidden rounded-sm">
@@ -339,18 +344,18 @@ const Home = () => (
           </div>
           <div>
             <span className="font-sans font-bold text-accent-orange uppercase tracking-[0.3em] text-xs mb-4 block">Sobre a JMR Construções</span>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-primary-construction mb-6 leading-tight">O Seu Parceiro de Construção</h2>
-            <p className="text-on-surface-variant text-lg leading-relaxed mb-8">
-              A JMR Construções é uma empresa sediada em Vila Real de Santo António, especializada em construção civil, remodelações, electricidade, canalização, pladur e pinturas. Com anos de experiência no Algarve, o nosso compromisso é simples: entregar cada obra com qualidade, dentro do prazo e do orçamento acordado.
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-primary-construction mb-6 leading-tight">Não Construímos Apenas Casas.<br/>Construímos Confiança.</h2>
+            <p className="text-on-surface-variant text-lg leading-[1.8] mb-8">
+              A JMR Construções é uma empresa sediada em Vila Real de Santo António, especializada em construção civil, remodelações e acabamentos de luxo. Com anos de experiência no Algarve, o nosso compromisso transcende o tijolo e argamassa: entregamos rigor estrutural, cumprimento absoluto de prazos e uma experiência premium sem sobressaltos.
             </p>
             <div className="space-y-4 mb-10">
               {[
-                'Orçamento gratuito e sem compromisso',
-                'Resposta rápida por telefone ou WhatsApp',
-                'Equipa qualificada e certificada',
-                'Materiais de qualidade superior',
-                'Obra entregue no prazo combinado',
-                'Cobertura em todo o Algarve'
+                'Avaliação técnica e orçamento detalhado',
+                'Acompanhamento dedicado via WhatsApp',
+                'Mão de obra especializada e certificada',
+                'Seleção rigorosa de materiais premium',
+                'Cumprimento rigoroso de prazos e orçamentos',
+                'Intervenção em toda a região do Algarve'
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <CheckCircle2 className="w-5 h-5 text-accent-orange" />
@@ -415,9 +420,9 @@ const Portfolio = () => {
     <div className="py-20 bg-surface-bright min-h-screen">
       <div className="max-w-7xl mx-auto px-4">
         <header className="max-w-3xl mb-16">
-          <h1 className="font-display text-5xl md:text-6xl font-bold text-primary-construction mb-6 uppercase tracking-tight">Nosso Portfólio</h1>
-          <p className="text-lg text-on-surface-variant leading-relaxed">
-            Artesanato autêntico e precisão técnica. Explore os projectos recentes da JMR Construções, onde aliamos padrões de construção modernos a um profundo respeito pela integridade estrutural.
+          <h1 className="font-display text-5xl md:text-6xl font-bold text-primary-construction mb-6 uppercase tracking-tight">A Nossa Assinatura</h1>
+          <p className="text-lg text-on-surface-variant leading-[1.8]">
+            Obras que falam por nós. Explore os projectos recentes da JMR Construções, onde o artesanato autêntico se cruza com o mais alto padrão de exigência e integridade estrutural.
           </p>
         </header>
 
@@ -572,11 +577,16 @@ const Services = () => {
   return (
     <div className="py-20 min-h-screen bg-surface-bright">
       <div className="max-w-7xl mx-auto px-4">
-        <div className="text-center mb-20 max-w-2xl mx-auto">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-20 max-w-2xl mx-auto"
+        >
           <span className="font-sans font-bold text-accent-orange uppercase tracking-[0.3em] text-xs mb-4 block">O Que Fazemos</span>
           <h1 className="font-display text-5xl md:text-6xl font-bold text-primary-construction mb-6">Nossas Capacidades</h1>
-          <p className="text-on-surface-variant text-lg">Soluções integradas de construção e engenharia desenhadas para durar gerações.</p>
-        </div>
+          <p className="text-on-surface-variant text-lg leading-[1.8]">Soluções integradas de construção e engenharia desenhadas para durar gerações.</p>
+        </motion.div>
 
         <div className="grid lg:grid-cols-2 gap-8">
           {services.map((service, i) => (
@@ -663,7 +673,7 @@ const Contact = () => {
                 type="submit"
                 className="bg-accent-orange text-white px-12 py-5 font-display font-bold uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all shadow-lg"
               >
-                Enviar Consulta Técnica
+                Solicitar Avaliação Técnica
               </button>
             </form>
           </div>
