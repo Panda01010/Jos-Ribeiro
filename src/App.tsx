@@ -534,37 +534,37 @@ const Services = () => {
     {
       title: 'Construção Civil',
       icon: 'architecture',
-      image: '/assets/after-modern-staircase-side.jpeg',
+      image: '/assets/pj3/1.jpeg',
       description: 'Serviços gerais de construção civil. Edificamos o seu projeto com qualidade e resistência.'
     },
     {
       title: 'Remodelações',
       icon: 'countertops',
-      image: '/assets/progress-kitchen-niches-plaster.jpeg',
+      image: '/assets/pj1/2.jpeg',
       description: 'Remodelações completas de moradias e apartamentos para renovar o seu espaço.'
     },
     {
       title: 'Electricidade',
       icon: 'bolt',
-      image: '/assets/after-roof-terrace-tiling-alt.jpeg',
+      image: '/assets/pj6/2.jpeg',
       description: 'Instalações e reparações elétricas seguras e eficientes, por profissionais certificados.'
     },
     {
       title: 'Canalização',
       icon: 'plumbing',
-      image: '/assets/before-exterior-stone-wall-ruin-alt.jpeg',
+      image: '/assets/pj7/6.jpeg',
       description: 'Soluções de canalização, desde novas instalações a reparações rápidas e eficazes.'
     },
     {
       title: 'Pladur',
       icon: 'view_agenda',
-      image: '/assets/progress-ceiling-plasterboard-wiring.jpeg',
+      image: '/assets/pj6/4.jpeg',
       description: 'Aplicação de divisórias em pladur, tetos falsos e revestimentos de parede.'
     },
     {
       title: 'Pinturas Gerais',
       icon: 'format_paint',
-      image: '/assets/after-exterior-balcony-doors.jpeg',
+      image: '/assets/pj2/4.jpeg',
       description: 'Pinturas gerais de interior e exterior, com acabamentos perfeitos e duradouros.'
     }
   ];
