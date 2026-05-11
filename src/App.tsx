@@ -5,8 +5,8 @@
 
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, ArrowRight, CheckCircle2, Phone, Mail, MapPin, Globe, Share2, Instagram, Facebook } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { Menu, X, ArrowRight, CheckCircle2, Phone, Mail, MapPin, Globe, Share2, Instagram, Facebook, Camera } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
 
 // --- Types & Data ---
 
@@ -15,51 +15,91 @@ interface Project {
   title: string;
   category: 'Remodelação' | 'Estrutural' | 'Acabamentos';
   image: string;
+  gallery: string[];
   description: string;
+}
+
+const globImages = import.meta.glob('/public/assets/pj*/*.{jpeg,jpg,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+function getGalleryForProject(projectId: string): string[] {
+  const images = Object.keys(globImages)
+    .filter(path => path.includes(`/${projectId}/`))
+    .map(path => globImages[path]);
+    
+  return images.sort((a, b) => {
+    // Extract numbers from filenames for natural sorting (e.g., 1.jpeg, 2.after.jpeg, 10.jpeg)
+    // The glob keys look like: /public/assets/pj1/1.jpeg
+    const aName = a.split('/').pop() || '';
+    const bName = b.split('/').pop() || '';
+    
+    // Parse the first number found in the filename
+    const numA = parseInt(aName.match(/\d+/)?.[0] || '0', 10);
+    const numB = parseInt(bName.match(/\d+/)?.[0] || '0', 10);
+    
+    if (numA !== numB) {
+      return numA - numB;
+    }
+    // If numbers are the same (e.g. 1.jpeg and 1.after.jpeg), sort alphabetically
+    return aName.localeCompare(bName);
+  });
 }
 
 const PROJECTS: Project[] = [
   {
-    id: '1',
-    title: 'Remodelação de Interiores em Lisboa',
+    id: 'pj1',
+    title: 'Projeto 1 - Transformação Completa',
     category: 'Remodelação',
-    image: 'https://lh3.googleusercontent.com/aida/ADBb0uhP9nrdKYbTC7kocJhvVstmCUWllJYSvC0CaUGdqr3Q9K5Y6BORL2EP9WJYz3FXB7dhL2s2OrENv_NhhhjV-6GP97Fab6-Umv1uYaK8539cqNIJcn4Hz9a0tybw5SZwDaFO-EKfWZziEWwDtcd1O7iZ8cineZA01_lcc1a7mkW-3rxeh2Mk6pZGQCOgpS-iwixG7kaDT2PrsYxXEciSACua_zQtfHhPa2UjsaQls8Lz3e-90lyYXYkIKX-9oe-qTaqoZhWJmtn2GBk',
-    description: 'Renovação completa de apartamento histórico mantendo o charme original com comodidades modernas.'
+    image: getGalleryForProject('pj1').slice(-1)[0] || '/assets/pj1/1.jpeg',
+    gallery: getGalleryForProject('pj1'),
+    description: 'Trabalhos de remodelação com fotografias do antes e depois.'
   },
   {
-    id: '2',
-    title: 'Mestria Estrutural',
-    category: 'Estrutural',
-    image: 'https://lh3.googleusercontent.com/aida/ADBb0ug-CoN8WRzZQ7dwiDOC5X69s38W8YvHlnCXFe4-3_huHaQ45h3ALrz8Tkrt-o60nDMK4Js_qQ2X4TxtUQWnbCX44UfXhd57EeUX_MWb0xjCM_tL-zEfwgVfYkZ_5wX3rnphZb_EKbs64hzBNgf7k9r-hDOqnk_mwPo91DLzAI3jy9K0I4YH89TugUs8l-dr1i6xnJZA93kshaha9UrpcQ8Zx29ZPmU_ZPw2fL01U_R0IXMXHNY0hnQRdA5E1Hx3xcEn7wrkWCJxIbM',
-    description: 'Reforço de fundações e pilares estruturais para garantir a longevidade da construção.'
-  },
-  {
-    id: '3',
-    title: 'Pavimentos e Revestimentos Modernos',
+    id: 'pj2',
+    title: 'Projeto 2 - Interiores',
     category: 'Acabamentos',
-    image: 'https://lh3.googleusercontent.com/aida/ADBb0ujEytWuOPWDTOk9iZWt38_bYZGBdpB53k6KE5q1_yvJgqXliZAfywVyMa7KtDX9hQwqWpUAGZMNQ0jPl7Ooh5Dpy9bfjGmCTjdfRmywNbBHwDau3K-FcoWOIPc_KbmM5N5uBRkf1sgoYofUcT4zFSkMYXNz0uqnLEgm2rA5SrK3nw7386GfA7OF0Yf46iNapYvIPZvtHnVFosyrdJf_ibnZPMaiRGFTjN7BFsnGOw3HLX40OdavCy8CJi9XzZWA7BcZKc_Yx-dtGTQ',
-    description: 'Aplicação de materiais de alta gama com acabamento milimétrico.'
+    image: getGalleryForProject('pj2').slice(-1)[0] || '/assets/pj2/1.jpeg',
+    gallery: getGalleryForProject('pj2'),
+    description: 'Acabamentos e detalhes de interiores.'
   },
   {
-    id: '4',
-    title: 'Acabamentos Exteriores Personalizados',
+    id: 'pj3',
+    title: 'Projeto 3 - Espaços Exteriores',
+    category: 'Estrutural',
+    image: getGalleryForProject('pj3').slice(-1)[0] || '/assets/pj3/1.jpeg',
+    gallery: getGalleryForProject('pj3'),
+    description: 'Intervenção e estruturação de áreas.'
+  },
+  {
+    id: 'pj4',
+    title: 'Projeto 4 - Detalhes Construtivos',
+    category: 'Acabamentos',
+    image: getGalleryForProject('pj4').slice(-1)[0] || '/assets/pj4/1.jpeg',
+    gallery: getGalleryForProject('pj4'),
+    description: 'Foco na qualidade dos materiais e execução.'
+  },
+  {
+    id: 'pj5',
+    title: 'Projeto 5 - Renovação',
     category: 'Remodelação',
-    image: 'https://lh3.googleusercontent.com/aida/ADBb0uhBGpidYAfkhkmaBBmI2srSJV1YsnDoVD5TEMmHBLOSfwn-Wpi60yxvCPVu4B7YE6q5yd6IQYlAfc9wvskSWnT84M8AdWqvU6Sn-ei4MNWsU7FBBWmatp6u3hi-WbR06d2z7b-DNURpZ3Hcvh2feTfy0aTBRIUSLx0ey8aiTdA9wER0_xnBtIgG_mR_rXBwLjP3b2_-mlmB6KdFgjMxzee59grwVDeEV0qd7i4H54drXK_2iLWfMWp5MavVC9Zjx1ghtnZGZRPWSg',
-    description: 'Revitalização de fachadas com isolamento térmico e estética contemporânea.'
+    image: getGalleryForProject('pj5').slice(-1)[0] || '/assets/pj5/1.jpeg',
+    gallery: getGalleryForProject('pj5'),
+    description: 'Evolução de obra e acabamentos finais.'
   },
   {
-    id: '5',
-    title: 'Sistemas de Paredes Premium',
+    id: 'pj6',
+    title: 'Projeto 6 - Estrutura e Isolamento',
     category: 'Estrutural',
-    image: 'https://lh3.googleusercontent.com/aida/ADBb0ujvxbuHi4i3xoNON_HwUXVtC8vmZhQVSm7Hbcgjmw5i75HwfYZO8cG7CkwxHYpN3B8jsk02EGkCewhAA7JnvIbzW5Ip-koaxwSIgF3alFLwFO3MiPnCvCBZn8bZvEhZXObhuZ8wgcDJndj7iWON4zZ-6R9-Y9W_-0BIRPv1p0lrd-rmK2ZwuvLVWL7AjL02n5PbI1WK97Hm3tDYY-xsnJTrvNpNampzSEq2rAGV4xRSINe2yy89u3-oi7ZMaKEdp4KDLbXA6SxEpAU',
-    description: 'Implementação de divisórias com alto isolamento acústico e resistência.'
+    image: getGalleryForProject('pj6').slice(-1)[0] || '/assets/pj6/1.jpeg',
+    gallery: getGalleryForProject('pj6'),
+    description: 'Fases avançadas de construção e isolamento.'
   },
   {
-    id: '6',
-    title: 'Soluções de Construção Integradas',
-    category: 'Acabamentos',
-    image: 'https://lh3.googleusercontent.com/aida/ADBb0uigBskcwoRaVCro9PCLHcRL11yWuwWeY7zb4LW8LsSDcxMnPCklL6sWqolYN1VCDPE_XFX93PmWbaqTVo9znxXXP3IqIRyO2SiaoDtl3p-gOzwR2yVNDOOVgoOHhnG1Bj-JJ5rqtyCAfiX-Re243Z28XboqMZNFCXvM_ct6B8HGx8WF0D3po-K9YbPS4Hisxr70iJgM-qTJUFJgSN7mRSEBU6dDqCnpKo93Lx6VTE3RJNrGgNZInJFos7a8P7Y-Rwrg5AfXBZFGXcA',
-    description: 'Gestão integral da obra desde a fundação até aos últimos detalhes.'
+    id: 'pj7',
+    title: 'Projeto 7 - Obra Geral',
+    category: 'Remodelação',
+    image: getGalleryForProject('pj7').slice(-1)[0] || '/assets/pj7/1.jpeg',
+    gallery: getGalleryForProject('pj7'),
+    description: 'Vários registos da evolução e progresso da obra.'
   }
 ];
 
@@ -79,13 +119,9 @@ const Navbar = () => {
   return (
     <nav className="sticky top-0 w-full z-50 bg-surface-container-lowest border-b border-outline-variant shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="bg-primary-construction p-1.5 rounded-sm group-hover:bg-accent-orange transition-colors duration-300">
-            <Globe className="w-6 h-6 text-white" />
-          </div>
-          <div className="font-display text-xl font-bold tracking-tight text-primary-construction">
-            JMR CONSTRUÇÕES
-          </div>
+        <Link to="/" className="flex items-center group">
+          <img src="/assets/original-logo.png" alt="JMR Construções" className="h-12 md:h-14 w-auto object-contain group-hover:scale-105 transition-transform duration-300" />
+          <span className="sr-only">JMR Construções</span>
         </Link>
 
         {/* Desktop Links */}
@@ -165,12 +201,11 @@ const Footer = () => (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
         <div className="col-span-1 md:col-span-2">
-          <div className="flex items-center gap-3 mb-6">
-            <Globe className="w-6 h-6 text-primary-construction" />
-            <div className="font-display text-lg font-bold text-primary-construction">JMR CONSTRUÇÕES</div>
+          <div className="mb-6">
+            <img src="/assets/original-logo.png" alt="JMR Construções" className="h-12 md:h-14 w-auto object-contain" />
           </div>
           <p className="text-on-surface-variant max-w-sm mb-6 leading-relaxed">
-            © 2024 JMR Construções. Serviços de construção profissionais focados na qualidade, integridade e detalhe artesanal. Qualidade que se vê, confiança que se constrói.
+            © 2024 JMR Construções. Especialistas em construção e remodelações no Algarve.
           </p>
           <div className="flex gap-4">
             <a href="#" className="text-on-surface-variant hover:text-accent-orange transition-colors"><Instagram className="w-5 h-5" /></a>
@@ -192,15 +227,15 @@ const Footer = () => (
           <ul className="space-y-4">
             <li className="flex items-start gap-3 text-on-surface-variant text-sm">
               <MapPin className="w-5 h-5 text-accent-orange shrink-0" />
-              <span>Rua da Engenharia, 101, 8000-000 Faro, Portugal</span>
+              <span>Vila Nova de Cacela, 8900-027 · Vila Real de Santo António</span>
             </li>
             <li className="flex items-center gap-3 text-on-surface-variant text-sm">
               <Phone className="w-5 h-5 text-accent-orange shrink-0" />
-              <span>+351 289 123 456</span>
+              <a href="https://wa.me/351926117186" className="hover:text-accent-orange transition-colors">+351 926 117 186</a>
             </li>
             <li className="flex items-center gap-3 text-on-surface-variant text-sm">
               <Mail className="w-5 h-5 text-accent-orange shrink-0" />
-              <span>geral@jmrconstrucoes.pt</span>
+              <a href="mailto:joseribeiro_15@hotmail.com" className="hover:text-accent-orange transition-colors">joseribeiro_15@hotmail.com</a>
             </li>
           </ul>
         </div>
@@ -220,7 +255,7 @@ const Home = () => (
     <section className="relative h-[80vh] min-h-[600px] flex items-center overflow-hidden">
       <div className="absolute inset-0 z-0">
         <img 
-          src="https://lh3.googleusercontent.com/aida/ADBb0ugYa2Fzzx-jE6nZhHcPYE9KpvYm7tIaOSyya6zfd7LmhHIjz8ZGePT36RuTiOG0oCcMOc3nVDvqjtESMVSN5XMiBnwW6HJ9olbNgwTTqE7ULLdHEw9D9A3NJxI_Pywmwkcr3upqQTJd9LesAdH1NpgwuDCK7zehbwCY5pYcbygZxEwPJ6ZpzcLTHEymjrinmywyKy0n1WA_AC9GrK0KqXXCEnZJ551eNDqqhMq9T_3G0JlJBoaVIQmgoZFuT7NMhHjSVNeVph9X4mk" 
+          src="/assets/pj1/3.jpeg" 
           alt="Obra JMR" 
           className="w-full h-full object-cover"
         />
@@ -235,18 +270,17 @@ const Home = () => (
           className="max-w-2xl"
         >
           <h1 className="font-display text-5xl md:text-7xl font-bold text-white mb-6 uppercase tracking-tight leading-[0.95]">
-            Engenharia de Precisão, <br/>
-            <span className="text-accent-orange italic font-light">Artesanato</span> Português.
+            Construção civil de confiança no <span className="text-accent-orange italic font-light">Algarve</span>
           </h1>
           <p className="text-surface-container-highest text-lg mb-8 leading-relaxed max-w-lg">
-            Construindo o futuro da habitação de luxo com atenção meticulosa aos detalhes e integridade estrutural tradicional.
+            Da remodelação à obra nova — executamos cada projeto com rigor, qualidade e atenção ao detalhe. O seu imóvel em boas mãos.
           </p>
           <div className="flex flex-wrap gap-4">
-            <Link to="/contacto" className="bg-accent-orange text-white px-8 py-4 font-display font-bold uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all">
-              Orçamento Grátis
-            </Link>
-            <Link to="/portfolio" className="border-2 border-white text-white px-8 py-4 font-display font-bold uppercase tracking-widest hover:bg-white hover:text-black active:scale-95 transition-all">
-              O Nosso Trabalho
+            <a href="https://wa.me/351926117186" target="_blank" rel="noopener noreferrer" className="bg-accent-orange text-white px-8 py-4 font-display font-bold uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all">
+              Pedir Orçamento
+            </a>
+            <Link to="/servicos" className="border-2 border-white text-white px-8 py-4 font-display font-bold uppercase tracking-widest hover:bg-white hover:text-black active:scale-95 transition-all">
+              Ver Serviços
             </Link>
           </div>
         </motion.div>
@@ -269,7 +303,7 @@ const Home = () => (
         <div className="grid md:grid-cols-2 gap-8">
           <div className="relative group overflow-hidden rounded-sm">
             <img 
-              src="https://lh3.googleusercontent.com/aida/ADBb0uioOhO6sDkIYSXZpK4gjJ7BQMtKFqKflie_8BR5MpieyRTnZrgRzz3DVmncc56kciOScT_fchCr6Suc1bLwBtw6fhDRbL2KlsZ1Un8ul4swMyQkbpDUbG2VJCCh-20X68I-2WRgyuBmNnxSFCrSH4YViKMyut67uYTI0QZTrv7Pt5ZGiv4lRtGzBN27GPHT4USD1fxOfdyzIrhtgelGxNlLLNfTVy5HY52CCPtE9cZudVlJ16D5GUsMbpRCEnKf2raLCz4Jtn9IRgM" 
+              src="/assets/pj1/4.jpeg" 
               alt="Antes" 
               className="w-full aspect-[4/3] object-cover grayscale brightness-75 group-hover:grayscale-0 transition-all duration-700" 
             />
@@ -277,7 +311,7 @@ const Home = () => (
           </div>
           <div className="relative group overflow-hidden rounded-sm">
             <img 
-              src="https://lh3.googleusercontent.com/aida/ADBb0uj_38OlM8HuQCnJ6IVZI3MxsmaE2w5pTpXb2NGDyYukx1Qrg9BBLiyfyX-4oBlXMB9uo8eTLf7lHT7Z6qtzy9g1D4ZPW7hh5sy0sQ81F49Z2TvtB6kYWEco-RHOEvjrUhXnqChlm7LnJIk4WBnL99biYYXbYA6Arxs5-45AcQ3ZhkKAGcen4zeIEVt6j7WLtIw-sW76M-6O-1S2MKM29t_u1AIFB95fsbxu_FESwUNTWSqWtuPWRY96M5BJ6yEVl2laD-yHPYvg0N8" 
+              src="/assets/pj1/5.jpeg" 
               alt="Depois" 
               className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-all duration-700" 
             />
@@ -298,23 +332,25 @@ const Home = () => (
               className="relative z-10 border-[16px] border-white shadow-2xl rounded-sm overflow-hidden"
             >
               <img 
-                src="https://lh3.googleusercontent.com/aida/ADBb0uhiy6YgmOsmjJEuHaaEemI9YgWBTJu-vEvI1OD9TLdcy96Y3Wg7Yp9TXn86ttQ_cWQLVtpABljHP2ofJ0AeajD98PZkY9Q3qV92w82ERuLRjxGoTFnxg_PRhnVX_BRDD6O1YWO4JYZNLKMhhlpu_tgLprim0iZkfGC322biNuibC4X9dxHwCt_fbKG-367XxIj8rHj-mw3yA4JlrCUZZhCLN3pc0t8bSQC9TthVYxAioUxNodx31lJ4Am3sZR8ARf2PrzNN7HUiKPI" 
+                src="/assets/pj7/1.jpeg" 
                 alt="Progresso Obra" 
               />
             </motion.div>
           </div>
           <div>
             <span className="font-sans font-bold text-accent-orange uppercase tracking-[0.3em] text-xs mb-4 block">Sobre a JMR Construções</span>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-primary-construction mb-6 leading-tight">Excelência em Engenharia desde 1998</h2>
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-primary-construction mb-6 leading-tight">O Seu Parceiro de Construção</h2>
             <p className="text-on-surface-variant text-lg leading-relaxed mb-8">
-              Acreditamos que grandes edifícios nascem da fusão de princípios rigorosos de engenharia e da alma do artesanato português. A nossa equipa multidisciplinar trabalha em uníssono para garantir que cada junta, viga e acabamento cumpre os nossos padrões exigentes.
+              A JMR Construções é uma empresa sediada em Vila Real de Santo António, especializada em construção civil, remodelações, electricidade, canalização, pladur e pinturas. Com anos de experiência no Algarve, o nosso compromisso é simples: entregar cada obra com qualidade, dentro do prazo e do orçamento acordado.
             </p>
             <div className="space-y-4 mb-10">
               {[
-                'Padrões de Engenharia Certificados',
-                'Rede de Artesãos Locais Especializados',
-                'Gestão Transparente com Relatórios Semanais',
-                'Garantia de Qualidade em todos os Materiais'
+                'Orçamento gratuito e sem compromisso',
+                'Resposta rápida por telefone ou WhatsApp',
+                'Equipa qualificada e certificada',
+                'Materiais de qualidade superior',
+                'Obra entregue no prazo combinado',
+                'Cobertura em todo o Algarve'
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <CheckCircle2 className="w-5 h-5 text-accent-orange" />
@@ -360,9 +396,20 @@ const Home = () => (
 
 const Portfolio = () => {
   const [filter, setFilter] = useState<'Todos' | Project['category']>('Todos');
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
+
   const filteredProjects = filter === 'Todos' ? PROJECTS : PROJECTS.filter(p => p.category === filter);
 
   const categories = ['Todos', 'Remodelação', 'Estrutural', 'Acabamentos'] as const;
+
+  const handleFilterClick = (cat: typeof filter) => {
+    setFilter(cat);
+    if (anchorRef.current) {
+      const y = anchorRef.current.getBoundingClientRect().top + window.scrollY - 73;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  };
 
   return (
     <div className="py-20 bg-surface-bright min-h-screen">
@@ -374,13 +421,15 @@ const Portfolio = () => {
           </p>
         </header>
 
+        <div ref={anchorRef} />
+
         {/* Filters */}
-        <div className="flex flex-wrap gap-4 mb-16">
+        <div className="sticky top-[73px] z-40 bg-surface-bright/95 backdrop-blur-md py-4 mb-12 -mx-4 px-4 sm:mx-0 sm:px-0 flex overflow-x-auto gap-4 border-b border-outline-variant sm:border-none [&::-webkit-scrollbar]:hidden">
           {categories.map((cat) => (
             <button
               key={cat}
-              onClick={() => setFilter(cat)}
-              className={`px-8 py-2.5 font-display font-bold text-xs uppercase tracking-widest border-2 transition-all ${
+              onClick={() => handleFilterClick(cat)}
+              className={`whitespace-nowrap flex-shrink-0 px-6 sm:px-8 py-2.5 font-display font-bold text-xs uppercase tracking-widest border-2 transition-all ${
                 filter === cat 
                   ? 'bg-primary-construction border-primary-construction text-white' 
                   : 'bg-transparent border-outline-variant text-on-surface-variant hover:border-accent-orange hover:text-accent-orange'
@@ -406,6 +455,7 @@ const Portfolio = () => {
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.4 }}
                 className="group cursor-pointer"
+                onClick={() => setSelectedProject(project)}
               >
                 <div className="aspect-[16/10] overflow-hidden mb-6 bg-surface-container border border-outline-variant relative">
                   <img 
@@ -413,6 +463,10 @@ const Portfolio = () => {
                     alt={project.title} 
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
+                  <div className="absolute top-4 right-4 bg-surface-bright/95 backdrop-blur px-3 py-1.5 flex items-center gap-2 rounded-sm shadow-sm z-10 pointer-events-none">
+                    <Camera className="w-4 h-4 text-accent-orange" />
+                    <span className="font-display font-bold text-[10px] uppercase tracking-widest text-primary-construction">Ver {project.gallery.length} Fotos</span>
+                  </div>
                   <div className="absolute inset-0 bg-primary-construction/0 group-hover:bg-primary-construction/20 transition-colors duration-500" />
                 </div>
                 <div className="space-y-1">
@@ -424,6 +478,53 @@ const Portfolio = () => {
           </AnimatePresence>
         </motion.div>
       </div>
+
+      {/* Project Modal */}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 sm:p-8"
+            onClick={() => setSelectedProject(null)}
+          >
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-surface-container-lowest max-w-5xl w-full max-h-[90vh] overflow-y-auto rounded-sm flex flex-col relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-6 border-b border-outline-variant sticky top-0 bg-surface-container-lowest z-10 flex justify-between items-start gap-4">
+                <div>
+                  <span className="font-sans font-bold text-accent-orange uppercase tracking-widest text-xs mb-2 block">{selectedProject.category}</span>
+                  <h2 className="font-display text-2xl md:text-3xl font-bold text-primary-construction">{selectedProject.title}</h2>
+                  <p className="text-on-surface-variant mt-2">{selectedProject.description}</p>
+                </div>
+                <button 
+                  className="bg-surface-container p-2 md:p-3 rounded-full text-primary-construction hover:text-accent-orange hover:bg-surface-container-high transition-all shrink-0"
+                  onClick={() => setSelectedProject(null)}
+                  aria-label="Fechar"
+                >
+                  <X className="w-5 h-5 md:w-6 md:h-6" />
+                </button>
+              </div>
+              
+              <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                {selectedProject.gallery.map((img, idx) => (
+                  <img 
+                    key={idx}
+                    src={img} 
+                    alt={`${selectedProject.title} foto ${idx + 1}`}
+                    className="w-full h-auto rounded-sm border border-outline-variant"
+                  />
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
@@ -431,28 +532,40 @@ const Portfolio = () => {
 const Services = () => {
   const services = [
     {
-      title: 'Construção de Raiz',
+      title: 'Construção Civil',
       icon: 'architecture',
-      image: 'https://lh3.googleusercontent.com/aida/ADBb0uiS8cYZpsUM4J5pcMIN45X9CGJoB-QaMZnnuIHPFnnG-w2hOe7VqVLMrV2lHbQI7WMoaJplgJ0ERk2D3XCgTt7fA_lW62ZEhAy2y4K_9TJio5SSxL4eZeE6StsFRYdnDgaDYUiG0UW5y2mznp0MfWyNetPAtjNKgo_R7vfq8H_x1l7Dw2YpiCUiGiYpAgV5IFnTBYYuEYOXQZUiYmE-2MQR5wyFuL4XPbW6BqkVFxhsv_ZzNXeno3Ia_iFNorZnVlpA8b8idmfA2BI',
-      description: 'Projectamos e edificamos moradias exclusivas, focadas na durabilidade e na estética moderna. Do alicerce ao telhado, qualidade absoluta.'
+      image: '/assets/after-modern-staircase-side.jpeg',
+      description: 'Serviços gerais de construção civil. Edificamos o seu projeto com qualidade e resistência.'
     },
     {
-      title: 'Interiores e Cozinhas',
+      title: 'Remodelações',
       icon: 'countertops',
-      image: 'https://lh3.googleusercontent.com/aida/ADBb0ujRYVZlt1xYqJvLgkC7oK96gFDI1qtRrZ_9Vug0cESqed0NRWqXBGwy0W39IdikPHrxWrVryx_F-ZcltRnsB9lVH6qGhp9AKtgqb29YoPaeC3rkseSSAWrOeDhGXBNrsyMT7Aw3DvshK8rVKKNSxOJRc_dlji8oezCm9RcQw8nX71BH_ChrJ5vZSIJpCasQb-3nnX_Xq4AH0c6cLl_dyrrZGOlKw_8wjOb5se_bLloRuYv2rNH0C8tREUsepJ1bfp_18W8k3cA4RLU',
-      description: 'Especialistas em renovações de luxo. Criamos espaços funcionais e acolhedores com materiais nobres e design inteligente.'
+      image: '/assets/progress-kitchen-niches-plaster.jpeg',
+      description: 'Remodelações completas de moradias e apartamentos para renovar o seu espaço.'
     },
     {
-      title: 'Espaços Exteriores',
-      icon: 'deck',
-      image: 'https://lh3.googleusercontent.com/aida/ADBb0uiwiGnPWY9fVup_wWz1vK5TS2CnHB3xsyHicrRG0QswrXgjU9G2xVY0QRryTLohKjsLWv2V6sEKCeg134Y3yhqMzYDoHN1kHAwFSgNcl-B86b6wzJRIecLMtd59t6qrSnE1-N5H283Kpi9cVDRpBYT4cqyF54QsTWgpdqcZzLg1q3DYhS0to97YA_mt9VaUi-ZNopI2Z0f3Z6UfkMvw-MO1ZCX7m1iUsLLx4aaW0CIkLSM00WAkNyj3KYmyyQMbZ06_m5sHWGR6xB0',
-      description: 'Zonas de lazer únicas, desde barbecue personalizados a pavimentos resistentes e acabamentos de fachada premium.'
+      title: 'Electricidade',
+      icon: 'bolt',
+      image: '/assets/after-roof-terrace-tiling-alt.jpeg',
+      description: 'Instalações e reparações elétricas seguras e eficientes, por profissionais certificados.'
     },
     {
-      title: 'Renovação Integral',
-      icon: 'home_repair_service',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCS9PNHnpZy3ERSER8JrBgfiea_S4PqY-GFQhnsSV4fFcxbV251B670aYB10m_k4pCPj-Gnq16Dx-MnQ1VVEX8Y5oRRQa8mBg8vLmlg-uERmofv-mz6-yo0hND2wXTgFwLK1bUJekQTHgZD1xd515CEuHHR8ETQer9jUUae_mVkOZo_6GkZ83BrsDJLNlVOfyzqMsBE4p8K2i-MHZMgqYih6Jrrrkhj1b54pWQ57UtRz2wRXjuB0xzEY8zPEnpIcR8mLUdyErhvzKVS',
-      description: 'Reabilitamos imóveis antigos preservando a traça original com sistemas modernos de eficiência energética.'
+      title: 'Canalização',
+      icon: 'plumbing',
+      image: '/assets/before-exterior-stone-wall-ruin-alt.jpeg',
+      description: 'Soluções de canalização, desde novas instalações a reparações rápidas e eficazes.'
+    },
+    {
+      title: 'Pladur',
+      icon: 'view_agenda',
+      image: '/assets/progress-ceiling-plasterboard-wiring.jpeg',
+      description: 'Aplicação de divisórias em pladur, tetos falsos e revestimentos de parede.'
+    },
+    {
+      title: 'Pinturas Gerais',
+      icon: 'format_paint',
+      image: '/assets/after-exterior-balcony-doors.jpeg',
+      description: 'Pinturas gerais de interior e exterior, com acabamentos perfeitos e duradouros.'
     }
   ];
 
@@ -482,8 +595,7 @@ const Services = () => {
               </div>
               <div className="w-full md:w-1/2 flex flex-col justify-center py-4">
                 <div className="mb-4 text-accent-orange">
-                  {/* Using standard check for icon as placeholder for custom symbols */}
-                  <Globe className="w-10 h-10" />
+                  <div className="w-10 h-10 border-2 border-accent-orange rounded-full flex items-center justify-center font-display font-bold text-lg">{i + 1}</div>
                 </div>
                 <h2 className="font-display text-2xl font-bold text-primary-construction mb-4">{service.title}</h2>
                 <p className="text-on-surface-variant text-sm leading-relaxed mb-6">{service.description}</p>
@@ -506,9 +618,9 @@ const Contact = () => {
         <div className="grid lg:grid-cols-12 gap-12">
           {/* Form */}
           <div className="lg:col-span-7 bg-surface-container-lowest p-10 border border-outline-variant shadow-sm">
-            <h1 className="font-display text-5xl font-bold text-primary-construction mb-4 uppercase">Construa o Seu Sonho</h1>
+            <h1 className="font-display text-5xl font-bold text-primary-construction mb-4 uppercase">Fale Connosco</h1>
             <p className="text-on-surface-variant text-lg mb-10 leading-relaxed">
-              Conte-nos sobre o seu próximo projecto. A nossa equipa de engenharia analisará os seus requisitos e fornecerá uma avaliação técnica inicial.
+              Pronto para começar o seu projeto? Fale connosco hoje mesmo — respondemos em menos de 24 horas.
             </p>
 
             <form className="space-y-8" onSubmit={(e) => e.preventDefault()}>
@@ -559,27 +671,27 @@ const Contact = () => {
           {/* Contact Details */}
           <div className="lg:col-span-5 flex flex-col gap-8">
             <div className="bg-primary-construction p-10 text-white rounded-sm h-full">
-              <h2 className="font-display text-2xl font-bold mb-8 uppercase tracking-wider">Sede em Lisboa</h2>
+              <h2 className="font-display text-2xl font-bold mb-8 uppercase tracking-wider">JMR Construções</h2>
               <div className="space-y-8">
                 <div className="flex gap-4">
                   <MapPin className="w-6 h-6 text-accent-orange shrink-0" />
                   <div>
-                    <h4 className="font-display font-bold text-[10px] uppercase tracking-widest text-on-primary-container mb-2">Morada</h4>
-                    <p className="font-sans">Avenida da Liberdade 110, 4º Esq, 1250-146 Lisboa, Portugal</p>
+                    <h4 className="font-display font-bold text-[10px] uppercase tracking-widest text-on-primary-container mb-2">Área de Serviço</h4>
+                    <p className="font-sans">Vila Nova de Cacela, 8900-027 · Vila Real de Santo António · Algarve, Portugal</p>
                   </div>
                 </div>
                 <div className="flex gap-4">
                   <Phone className="w-6 h-6 text-accent-orange shrink-0" />
                   <div>
-                    <h4 className="font-display font-bold text-[10px] uppercase tracking-widest text-on-primary-container mb-2">Telefone</h4>
-                    <p className="font-sans">+351 213 456 789</p>
+                    <h4 className="font-display font-bold text-[10px] uppercase tracking-widest text-on-primary-container mb-2">WhatsApp / Telefone</h4>
+                    <a href="https://wa.me/351926117186" className="font-sans hover:text-accent-orange transition-colors">+351 926 117 186</a>
                   </div>
                 </div>
                 <div className="flex gap-4">
                   <Mail className="w-6 h-6 text-accent-orange shrink-0" />
                   <div>
                     <h4 className="font-display font-bold text-[10px] uppercase tracking-widest text-on-primary-container mb-2">Email</h4>
-                    <p className="font-sans">geral@jmrconstrucoes.pt</p>
+                    <a href="mailto:joseribeiro_15@hotmail.com" className="font-sans hover:text-accent-orange transition-colors">joseribeiro_15@hotmail.com</a>
                   </div>
                 </div>
               </div>
