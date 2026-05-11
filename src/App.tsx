@@ -288,7 +288,7 @@ const Home = () => (
     </section>
 
     {/* Featured Transformation */}
-    <section className="py-24 bg-primary-construction">
+    <section className="py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
@@ -298,7 +298,7 @@ const Home = () => (
         >
           <div>
             <span className="font-sans font-bold text-accent-orange uppercase tracking-[0.3em] text-xs mb-2 block">Transformação em Destaque</span>
-            <h2 className="font-display text-4xl font-bold text-white">Da Ruína à Residência de Luxo</h2>
+            <h2 className="font-display text-4xl font-bold text-primary-construction">Da Ruína à Residência de Luxo</h2>
           </div>
           <Link to="/portfolio" className="flex items-center gap-2 font-display font-bold text-accent-orange uppercase tracking-widest hover:translate-x-2 transition-transform">
             Ver Projectos <ArrowRight className="w-5 h-5" />
